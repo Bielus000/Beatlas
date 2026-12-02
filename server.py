@@ -22,6 +22,7 @@ import ipaddress
 import json
 import math
 import mimetypes
+import os
 import re
 import secrets
 import sqlite3
@@ -2317,8 +2318,8 @@ def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:
         print(
             "Si el mòbil dona timeout, crea una regla d'entrada en PowerShell "
             "com a administrador: New-NetFirewallRule -DisplayName "
-            "'BEATLAS LAN TCP 8765' -Direction Inbound -Action Allow "
-            "-Protocol TCP -LocalPort 8765 -RemoteAddress LocalSubnet -Profile Any"
+            f"'BEATLAS LAN TCP {port}' -Direction Inbound -Action Allow "
+            f"-Protocol TCP -LocalPort {port} -RemoteAddress LocalSubnet -Profile Any"
         )
     try:
         server.serve_forever()
@@ -2331,7 +2332,8 @@ def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Executa el servidor local de BEATLAS.")
     network = parser.add_mutually_exclusive_group()
-    network.add_argument("--host", help="Adreça d'escolta (per defecte: 127.0.0.1).")
+    network.add_argument("--host", help="Adreça d'escolta (per defecte: 0.0.0.0).")
     network.add_argument("--lan", action="store_true", help="Escolta a totes les interfícies perquè hi accedeixin dispositius de la xarxa.")
     args = parser.parse_args()
-    run_server(host="0.0.0.0" if args.lan else args.host or "127.0.0.1")
+    host = args.host or "0.0.0.0"
+    run_server(host=host, port=int(os.environ.get("PORT", 8000)))
