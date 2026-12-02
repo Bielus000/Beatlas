@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEATLAS — Mapa Generatiu Musical de 4 Capes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-brand"><span class="brand-dot"></span><span class="brand-title">BEATLAS</span></div>
+      <h1 id="auth-title">La música ens connecta</h1>
+      <p class="auth-intro">Inicia sessió o crea un compte per entrar a la comunitat.</p>
+      <div class="auth-mode-toggle" role="tablist" aria-label="Accés al compte">
+        <button id="auth-show-login" class="active" type="button" role="tab" aria-selected="true">Iniciar sessió</button>
+        <button id="auth-show-register" type="button" role="tab" aria-selected="false">Crear compte</button>
+      </div>
+      <form id="login-form" class="auth-form">
+        <label for="login-username">Nom d'usuari</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" required maxlength="24" />
+        <label for="login-password">Contrasenya</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128" />
+        <button class="btn-primary" type="submit">Entrar</button>
+      </form>
+      <form id="register-form" class="auth-form hidden">
+        <label for="register-username">Nom d'usuari</label>
+        <input id="register-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" />
+        <small>3–24 caràcters: lletres, números o guió baix.</small>
+        <label for="register-password">Contrasenya</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" />
+        <label for="register-password-confirm">Repeteix la contrasenya</label>
+        <input id="register-password-confirm" name="password-confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128" />
+        <button class="btn-primary" type="submit">Crear compte i entrar</button>
+      </form>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      <p class="auth-note">Demo local: les contrasenyes es desen protegides amb hash a SQLite.</p>
+    </section>
+  </main>
+
+  <main id="onboarding-screen" class="onboarding-screen hidden">
+    <section class="onboarding-card" aria-labelledby="onboarding-title">
+      <div class="onboarding-heading">
+        <span id="onboarding-step-label" class="eyebrow">EL TEU MAPA MUSICAL · PAS 1 DE 4</span>
+        <h1 id="onboarding-title">Comencem amb la teva música</h1>
+        <p>Tria 3 o 4 cançons que t'agradin. Amb elles situarem el teu perfil al mapa.</p>
+      </div>
+      <div id="onboarding-content" class="onboarding-content"></div>
+      <div class="onboarding-footer">
+        <button id="onboarding-back" class="btn-secondary hidden" type="button">← Enrere</button>
+        <span id="onboarding-status" class="onboarding-status"></span>
+        <button id="onboarding-next" class="btn-primary" type="button" disabled>Continuar</button>
+      </div>
+      <p id="onboarding-error" class="onboarding-error" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Barra superior global discreta amb menú hamburguesa -->
+    <header id="top-bar" class="top-bar">
+      <div class="topbar-leading">
+        <div class="brand-cluster" id="brand-home-btn" title="Tornar al Mapa">
+          <span class="brand-dot"></span>
+          <span class="brand-title">BEATLAS</span>
+        </div>
+      </div>
+
+      <!-- Controls del Mapa (només visibles a la vista Mapa) -->
+      <div id="map-header-controls" class="map-header-controls">
+        <div class="layer-pills" id="layer-pills" role="tablist" aria-label="Capes del mapa">
+          <button class="layer-pill active" data-layer="1">Gèneres</button>
+          <button class="layer-pill" data-layer="2">Subgèneres</button>
+          <button class="layer-pill" data-layer="3">Artistes</button>
+          <button class="layer-pill" data-layer="4">Cançons</button>
+        </div>
+        <div class="map-search-wrap">
+          <input type="search" id="map-search-input" class="map-search-input" placeholder="Cerca gènere, subgènere, artista, cançó..." autocomplete="off" />
+          <div id="map-search-results" class="map-search-results hidden"></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="nav-btn top-profile-btn" data-view="profile" id="nav-profile" aria-label="Obrir el perfil" title="Perfil">
+          <span class="top-profile-avatar" id="nav-profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="currentColor">
+              <circle cx="14" cy="14" r="12" fill="currentColor" opacity="0.22" />
+              <path d="M14 6.2a3.9 3.9 0 1 0 2.7 6.72V9.25c1.1.35 1.85.95 2.4 1.65.28.35.8-.05.68-.5-.42-1.56-1.45-2.6-3.08-3.05V6.6c-.82-.26-1.73-.4-2.7-.4zm0 9.6c-3.7 0-6.8 2.02-7.8 4.8a10.4 10.4 0 0 0 15.6 0c-1-2.78-4.1-4.8-7.8-4.8z"/>
+            </svg>
+          </span>
+          <span class="top-profile-label">Perfil</span>
+        </button>
+        <button id="hamburger-btn" class="icon-btn hamburger-btn" aria-label="Menú comunitari i xat" title="Menú: Xat, Seguits i Guia">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+          <span id="unread-badge" class="unread-badge hidden"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Àrea principal de vistes -->
+    <main class="main-viewport">
+      <!-- VISTA 1: MAPA GENERATIU DE 4 CAPES -->
+      <section id="view-map" class="view view-map active">
+        <canvas id="map-canvas" class="map-canvas"></canvas>
+
+        <aside class="map-pin-widget" id="map-pin-widget">
+          <button type="button" class="map-pin-toggle" id="map-pin-toggle" aria-expanded="false" aria-controls="map-pin-drawer">
+            <span aria-hidden="true">📌</span>
+            <span>Els meus pins</span>
+            <span class="map-pin-count" id="map-pin-count">0</span>
+          </button>
+          <section class="map-pin-drawer hidden" id="map-pin-drawer" aria-label="Pins personals del mapa">
+            <header class="map-pin-drawer-header">
+              <div>
+                <h2>Pins personals</h2>
+                <p>Les teves notes privades al mapa</p>
+              </div>
+              <button type="button" class="icon-btn map-pin-close" id="map-pin-close" aria-label="Tanca els pins">✕</button>
+            </header>
+            <form class="map-pin-form" id="map-pin-form">
+              <label for="map-pin-name">Nom del pin</label>
+              <input id="map-pin-name" type="text" maxlength="60" required placeholder="Ex.: Concert pendent" />
+              <div class="map-pin-form-row">
+                <label for="map-pin-color">Color</label>
+                <input id="map-pin-color" type="color" value="#00D9C5" aria-label="Color del pin" />
+              </div>
+              <button type="submit" class="btn-primary">＋ Crea un pin</button>
+            </form>
+            <p class="map-pin-instructions" id="map-pin-instructions" aria-live="polite">
+              Arrossega un pin al mapa o prem «Col·loca» i toca’n la ubicació.
+            </p>
+            <div class="map-pin-list" id="map-pin-list"></div>
+          </section>
+        </aside>
+
+        <!-- HUD inferior esquerre: controls de teranyina, zoom i avatars -->
+        <div class="map-hud-left">
+          <div class="hud-card hud-layer-info">
+            <div class="hud-layer-badge" id="hud-layer-name">Gèneres</div>
+            <div class="hud-layer-desc" id="hud-layer-desc">Degradats generatius sense fronteres rígides</div>
+          </div>
+
+          <div class="hud-controls-row">
+            <button id="toggle-web-mode" class="hud-chip" title="Canvia entre veure tota la teranyina o només el node seleccionat">
+              <span class="chip-dot"></span>
+              <span id="web-mode-label">Teranyina: Tota</span>
+            </button>
+            <button id="toggle-avatars-chip" class="hud-chip active" title="Mostrar o amagar avatars al mapa">
+              <span>Avatars: ON</span>
+            </button>
+            <button id="center-my-avatar-btn" class="hud-chip" title="Centrar el mapa en la posició del meu avatar">
+              <span>📍 El meu avatar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls de zoom dreta -->
+        <div class="map-zoom-controls">
+          <button id="zoom-reset-btn" class="zoom-btn zoom-reset" title="Vista general" aria-label="Restablir la vista del mapa">⟲</button>
+        </div>
+
+        <!-- Targeta flotant de selecció de node al mapa -->
+        <div id="map-selection-card" class="map-selection-card hidden"></div>
+      </section>
+
+      <!-- VISTA 2: PERFIL D'USUARI (FIDEL AL WIREFRAME) -->
+      <section id="view-profile" class="view view-profile"></section>
+
+      <!-- VISTA 3: XATS -->
+      <section id="view-chats" class="view view-chats">
+        <div class="chat-page">
+          <div class="community-page-heading">
+            <div>
+              <span class="eyebrow">COMUNITAT BEATLAS</span>
+              <h1>Xats</h1>
+              <p>Parla amb les persones que segueixes i comparteix música.</p>
+            </div>
+          </div>
+          <div id="chat-page-content" class="drawer-body chat-page-content"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: DESCOBRIMENTS -->
+      <section id="view-discover" class="view view-discover">
+        <div id="discover-content" class="discover-page"></div>
+      </section>
+
+      <!-- VISTA 5: FÒRUM -->
+      <section id="view-forum" class="view view-forum">
+        <div id="forum-content" class="forum-page"></div>
+      </section>
+    </main>
+
+    <!-- Navegació principal -->
+    <nav class="bottom-nav" aria-label="Navegació principal">
+      <button class="nav-btn" data-view="discover" id="nav-discover" aria-label="Descobreix música">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2zm4.5 6.5-2.7 6.8-6.8 2.7 2.7-6.8zm-6.1 3.6a1.1 1.1 0 1 0 1.2 1.2 1.1 1.1 0 0 0-1.2-1.2z"/>
+        </svg>
+        <span class="nav-label">Descobreix</span>
+      </button>
+
+      <button class="nav-btn active" data-view="map" id="nav-map" aria-label="Mapa musical">
+        <!-- Pin de mapa amb nota musical a dins -->
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+          <path d="M12 2C7.58 2 4 5.58 4 10c0 5.25 6.84 11.15 7.13 11.4a1.32 1.32 0 0 0 1.74 0C13.16 21.15 20 15.25 20 10c0-4.42-3.58-8-8-8zm2.6 5.4v4.9a1.85 1.85 0 1 1-1.2-1.73V8.2l-2.6.65v3.95a1.85 1.85 0 1 1-1.2-1.73V7.35c0-.44.3-.82.72-.93l3.1-.78a.95.95 0 0 1 1.18.92z" />
+        </svg>
+        <span class="nav-label">Mapa</span>
+      </button>
+
+      <button class="nav-btn" data-view="forum" id="nav-forum" aria-label="Fòrum musical">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 21V7a7 7 0 0 1 14 0v14H5z" />
+          <path d="M7.5 11V7a4.5 4.5 0 0 1 9 0v4" />
+          <path d="M9.5 8.5h5M7.5 13.5h9v4.5h-9zM4 21h16" />
+          <circle cx="10" cy="15.8" r="0.8" />
+          <circle cx="14" cy="15.8" r="0.8" />
+        </svg>
+        <span class="nav-label">Fòrum</span>
+      </button>
+
+      <button class="nav-btn" data-view="chats" id="nav-chats" aria-label="Xats">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+          <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2 5v2h12V9zm0 4v2h8v-2z"/>
+        </svg>
+        <span class="nav-label">Xats</span>
+      </button>
+
+    </nav>
+  </div>
+
+  <!-- Calaix lateral (Menú Hamburguesa: Xat, Seguits, Per escoltar) -->
+  <aside id="drawer-overlay" class="drawer-overlay hidden">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-tabs">
+          <button class="drawer-tab active" data-dtab="chat">Xat Comunitari</button>
+          <button class="drawer-tab" data-dtab="social">Seguits</button>
+          <button class="drawer-tab" data-dtab="watchlist">Per escoltar</button>
+        </div>
+        <button id="close-drawer-btn" class="icon-btn" aria-label="Tancar menú">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </aside>
+
+  <!-- Modal genèric (Detall d'Artista / Cançó / Reviews / Customització d'Avatar) -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- Toast de notificacions -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
